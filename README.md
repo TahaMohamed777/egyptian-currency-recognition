@@ -25,6 +25,7 @@ egyptian-currency-recognition/
 ├── best_model.keras                 # produced after training
 ├── requirements.txt
 ├── README.md
+├── Project_Walkthrough.mp4           # narrated presentation of the completed project
 ├── .gitignore
 ├── .streamlit/
 │   └── config.toml
@@ -96,7 +97,7 @@ Public deployment requires a GitHub account and Streamlit account with repositor
 
 ## Epsilon AI final project submission
 
-This repository follows the Deep Learning Final Project criteria: problem definition, dataset documentation, preprocessing, EDA, model comparison and experiments, final test evaluation, and a web app. Submit the completed notebook, `app.py`, dataset links, saved preprocessing/model and labels, and a working deployment URL. A walkthrough video is also required by the course criteria. Include a link to the official Epsilon AI course repository provided by your instructor in the submission repository.
+This repository follows the Deep Learning Final Project criteria: problem definition, dataset documentation, preprocessing, EDA, model comparison and experiments, final test evaluation, and a web app. Submit the completed notebook, `app.py`, dataset links, saved preprocessing/model and labels, and a working deployment URL. `Project_Walkthrough.mp4` provides a narrated presentation of the actual completed project. The provided course reference is the [Epsilon AI Egypt website](https://epsilonaiglobal.com/eg/en/). The instructor's specific main GitHub repository URL was unavailable and can be added when provided.
 
 ### Suggested video walkthrough
 
@@ -108,4 +109,8 @@ This repository follows the Deep Learning Final Project criteria: problem defini
 
 ## Deployment status
 
-Record the verified local and public app address after deployment and functional testing.
+**Live application:** [egyptian-currency-recognition-taha.streamlit.app](https://egyptian-currency-recognition-taha.streamlit.app/)
+
+**GitHub:** [TahaMohamed777/egyptian-currency-recognition](https://github.com/TahaMohamed777/egyptian-currency-recognition)
+
+The deployed app loaded successfully using Python 3.11. A hosted upload of the 200 EGP test photo produced 99.8% confidence, English and Arabic voice controls, and the Arabic audio player's playback state was confirmed. The uncertain test photo scored 34.3% and displayed the Arabic retry instruction. Local camera widget access was verified. A physical photo capture and a full screen-reader accessibility audit still require testing with the intended user device.

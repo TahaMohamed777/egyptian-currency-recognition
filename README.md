@@ -72,6 +72,20 @@ The app has labelled upload and camera controls, keyboard-accessible native Stre
 
 The notebook writes the actual experiment scores to `results/experiments.csv`, the best configuration per architecture to `results/model_comparison.csv`, and the held-out results to `results/test_metrics.json`. The best model is selected by validation macro F1, with validation accuracy as a tie-breaker. The project records test accuracy, precision, recall, F1, class-specific metrics, and the confidence policy's coverage and accepted-image accuracy. It also reports the performance on explicitly labelled new-note test photos.
 
+### Verified run
+
+TensorFlow 2.16.2 with Keras 3.3.3 on CPU completed every notebook code cell. The six classes retained 1,610 images after grouping and cleaning (188–426 per denomination). There were 1,127 training, 241 validation and 242 test images. Difference hashes identified many repeated overlays; 5,614 redundant images and four conflicting-group images were removed.
+
+| Architecture (best configuration) | Validation accuracy | Macro precision | Macro recall | Macro F1 |
+|---|---:|---:|---:|---:|
+| ANN | 42.32% | 47.89% | 39.87% | 35.60% |
+| CNN | 65.56% | 65.79% | 62.38% | 61.63% |
+| MobileNetV2 | **86.72%** | **86.01%** | **87.31%** | **86.18%** |
+
+MobileNetV2 with a 0.003 learning rate, batch size 64 and 0.40 dropout was selected. On 242 held-out images it obtained **80.99% accuracy, 81.26% macro precision, 84.03% macro recall and 81.11% macro F1**. Its accuracy on the 55 explicitly new-polymer photos was 96.36%. With the fixed 80% confidence threshold it accepted 146 test images (60.33% coverage), and 142 of those were correct (97.26%). The remaining images were rejected, so conditional accuracy is not overall accuracy. The test set includes many photos from a close-up source and a smaller number of annotated synthetic crops; these results cannot establish performance across all real-world scenes.
+
+Locally tested upload of a held-out 200 EGP image produced a 99.8% confidence prediction, with English and Arabic audio controls playing the corresponding voice phrases. A second held-out image scored 34.3% and correctly triggered the retry message and its voice announcement. The camera widget displayed its access prompt; capture requires a camera permission and actual banknote. A full screen-reader audit and physical camera test remain to be completed.
+
 ## Deploy using Streamlit Community Cloud
 
 1. Create a GitHub repository named `egyptian-currency-recognition`. Add the project files, including the actual `best_model.keras` and `class_labels.json`. Keep dataset archives and intermediate models out of Git.

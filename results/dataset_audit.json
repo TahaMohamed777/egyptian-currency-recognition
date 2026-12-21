@@ -1,0 +1,11 @@
+{
+  "images found": 5170,
+  "accepted before deduplication": 4785,
+  "empty or multiple banknotes": 383,
+  "note too small": 2,
+  "supplement target images found": 2443,
+  "supplement accepted": 2443,
+  "conflicting group images": 4,
+  "duplicate images removed": 5614,
+  "usable representative images": 1610
+}

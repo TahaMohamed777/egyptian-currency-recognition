@@ -1,0 +1,97 @@
+# Egyptian Currency Recognition for Visually Impaired People
+
+A beginner-friendly deep learning final project that recognizes six denominations of Egyptian banknotes from an image and provides accessible visual and spoken feedback. The model learns from Egyptian banknote photos, including front and back views and explicitly labelled new 10 and 20 EGP polymer notes.
+
+This is an educational image classifier. It identifies the likely denomination of one banknote and cannot verify authenticity or detect counterfeit money. Unfamiliar photos can result in incorrect high-confidence predictions.
+
+## Dataset sources
+
+| Source | Download | Used in project |
+|---|---|---|
+| Roboflow Egyptian Currency, version 2 (footballdetection), CC BY 4.0 | [Dataset page and YOLOv8 download](https://universe.roboflow.com/footballdetection-3guhh/egyptian-currency-psnkr-ijone/dataset/2) | 5,170 original images; six denominations. Includes front and back filenames. |
+| Samuel Ayman, Egyptian New currency with coins | [Dataset page](https://www.kaggle.com/datasets/samuelayman/egyptian-new-currency-with-coins) · [ZIP download](https://www.kaggle.com/api/v1/datasets/download/samuelayman/egyptian-new-currency-with-coins) | All six target denominations, including 300 images in each of the `10 new` and `20 new` folders before cleaning. |
+
+Credit the original dataset creators when sharing results. The Roboflow archive was already in the course project folder. The notebook selects its six-class `New folder (2)` export and excludes empty/invalid labels, mixed-note images, corrupt photographs, conflicting source labels, notes that are too small and duplicates. Inspection showed many images containing small banknote overlays on unrelated backgrounds. The notebook uses the annotated banknote region with a small margin to prepare close-up images and includes real close-up photos from the Kaggle source. It pools original source splits, checks filename provenance, SHA-256 and near-duplicate difference hashes computed on banknotes, then performs group-safe stratified 70/15/15 splitting. The two explicitly new-note classes are stratified separately. There are no physical-banknote or capture-session IDs, so unrecognized correlated images could still affect the evaluation.
+
+The new 10- and 20-pound polymer designs are important because paper notes also circulate. See the [Central Bank of Egypt's announcement](https://www.cbe.org.eg/en/news-publications/news/2023/06/20/07/54/the-central-bank-of-egypt-issues-the-new-20-pound-polymer-banknote). Coverage is limited to designs and capture conditions represented by the available data.
+
+## Repository structure
+
+```text
+egyptian-currency-recognition/
+├── Egyptian_Currency_Recognition.ipynb
+├── app.py
+├── class_labels.json
+├── best_model.keras                 # produced after training
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── .streamlit/
+│   └── config.toml
+├── audio/                           # English and Arabic spoken phrases
+├── dataset/                         # local-only downloaded data
+│   └── egyptian_new_currency/
+└── results/
+    ├── dataset_audit.json
+    ├── experiments.csv
+    ├── model_comparison.csv
+    ├── histories.json
+    ├── learning_curves.png
+    ├── validation_confusion_matrices.png
+    ├── test_confusion_matrix.png
+    ├── test_metrics.json
+    └── test_classification_report.csv
+```
+
+The JSON label order is the model output order. Preprocessing is included in the Keras model itself. The notebook's results directory also contains local split manifests and intermediate experiment models, which are excluded from Git.
+
+## Train in Google Colab
+
+1. Upload `Egyptian_Currency_Recognition.ipynb` to Colab and select a GPU runtime.
+2. Extract the Roboflow YOLOv8 ZIP to `/content/dataset/egyptian_currency` and the Kaggle ZIP to `/content/dataset/egyptian_new_currency` (or set the two paths in the setup cell).
+3. Run the notebook cells in order. MobileNetV2 downloads pretrained ImageNet weights on first use. Colab already includes most required Python packages. If PyYAML or another dependency is missing, install it with `%pip install pyyaml`.
+4. The notebook generates six exploratory visualizations, fits five configurations across ANN, CNN and MobileNetV2, compares validation accuracy and macro metrics, and evaluates the winning configuration on the held-out test images.
+5. Download the exported `best_model.keras`, `class_labels.json` and `results/` metrics and plots.
+
+## Run locally
+
+Use Python 3.11. Open a terminal in the project folder.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Open `http://localhost:8501`. If training is needed, open the notebook in Jupyter or Colab first. It automatically recognizes the existing sibling `dataset/New folder (2)` folder in the original course project. Alternatively set the `CURRENCY_DATASET` and `CURRENCY_NEW_DATASET` environment variables to the extracted datasets.
+
+The app has labelled upload and camera controls, keyboard-accessible native Streamlit widgets, a large recognition button, high contrast, and a visible prediction with confidence. Frame one banknote to fill most of the image. Choose English or Arabic to play an announcement. If the score is below 80%, the application requests a new image. A high classifier score is still capable of being incorrect. The held-out evaluation uses close-up note photos and annotated crops, so performance on distant banknotes, unknown items and other real-world scenes is unverified.
+
+## Model comparison
+
+The notebook writes the actual experiment scores to `results/experiments.csv`, the best configuration per architecture to `results/model_comparison.csv`, and the held-out results to `results/test_metrics.json`. The best model is selected by validation macro F1, with validation accuracy as a tie-breaker. The project records test accuracy, precision, recall, F1, class-specific metrics, and the confidence policy's coverage and accepted-image accuracy. It also reports the performance on explicitly labelled new-note test photos.
+
+## Deploy using Streamlit Community Cloud
+
+1. Create a GitHub repository named `egyptian-currency-recognition`. Add the project files, including the actual `best_model.keras` and `class_labels.json`. Keep dataset archives and intermediate models out of Git.
+2. Log in to [Streamlit Community Cloud](https://share.streamlit.io/) with the intended GitHub account, select **Create app**, choose the repository and branch, set the entry point to `app.py`, and select Python 3.11 under advanced settings.
+3. Deploy and wait for dependencies and the model to load. Open the assigned `https://...streamlit.app` URL over HTTPS, allow camera access and test both input methods, both voice languages and the low-confidence behavior. Update this README with the URL after confirming the deployment works.
+
+Public deployment requires a GitHub account and Streamlit account with repository access. The app uses local model inference and static voice assets where available. Browser speech synthesis is a fallback when the recorded files are unavailable.
+
+## Epsilon AI final project submission
+
+This repository follows the Deep Learning Final Project criteria: problem definition, dataset documentation, preprocessing, EDA, model comparison and experiments, final test evaluation, and a web app. Submit the completed notebook, `app.py`, dataset links, saved preprocessing/model and labels, and a working deployment URL. A walkthrough video is also required by the course criteria. Include a link to the official Epsilon AI course repository provided by your instructor in the submission repository.
+
+### Suggested video walkthrough
+
+1. Explain how currency recognition can assist users with visual impairments and define the six output classes.
+2. Show both dataset sources, cleaning counts, the six EDA charts and split distribution.
+3. Explain the layers in the ANN, CNN and MobileNetV2, and the experiment settings.
+4. Show the actual validation comparison, best-model choice, test confusion matrix and limitations.
+5. Demonstrate the deployed app on one clear banknote and a low-confidence photo using upload or camera, then play Arabic and English announcements.
+
+## Deployment status
+
+Record the verified local and public app address after deployment and functional testing.

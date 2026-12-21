@@ -7,6 +7,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 import streamlit as st
 import streamlit.components.v1 as components
 from tensorflow import keras
+from camera_recognition import predict_camera
 
 ROOT = Path(__file__).resolve().parent
 CONFIDENCE_THRESHOLD = 0.80
@@ -94,7 +95,10 @@ language = st.radio('Voice language', ['English', 'Arabic'], horizontal=True)
 source = st.radio('Choose an image source', ['Upload a photo', 'Use camera'], horizontal=True)
 if source == 'Upload a photo':
     photo = st.file_uploader('Upload a clear image of one banknote', type=['jpg', 'jpeg', 'png', 'webp'])
+    camera_mode = st.checkbox('Photo includes background around the banknote (use camera processing)')
 else:
+    camera_mode = True
+    st.info('For camera recognition, place one banknote flat on a contrasting surface. Move the camera closer until the note fills most of the frame, keep all four corners visible, and avoid glare or motion blur.')
     photo = st.camera_input('Capture a clear image of one banknote')
 
 if photo is None:
@@ -108,17 +112,28 @@ else:
         st.error('This image could not be opened. Please choose another image.')
         st.stop()
 
-    # A photo or language change invalidates the previous result.
-    image_key = (source, photo.getvalue())
+    # Changing the photo or input source invalidates the previous result.
+    image_key = (source, camera_mode, photo.getvalue())
     if st.button('Recognize banknote', type='primary'):
         with st.spinner('Recognizing banknote…'):
-            st.session_state.prediction = (image_key, *predict(image, model, labels))
-    result = st.session_state.get('prediction')
+            if camera_mode:
+                label, confidence, accepted, crop, localized = predict_camera(image, model, labels)
+            else:
+                label, confidence = predict(image, model, labels)
+                accepted = confidence >= CONFIDENCE_THRESHOLD
+                crop, localized = None, False
+            st.session_state.recognition_result = (image_key, label, confidence, accepted, crop, localized)
+    result = st.session_state.get('recognition_result')
     if result and result[0] == image_key:
-        _, label, confidence = result
+        _, label, confidence, accepted, crop, localized = result
         st.subheader('Recognition result')
-        if confidence < CONFIDENCE_THRESHOLD:
+        if crop is not None:
+            caption = 'Detected and straightened banknote' if localized else 'Central region checked for recognition'
+            st.image(crop, caption=caption, width=320)
+        if not accepted:
             st.warning('Uncertain prediction. Please capture another image.')
+            if camera_mode:
+                st.write('Try placing the banknote on a plain, contrasting surface and move closer so its four edges are visible.')
             st.metric('Model confidence', f'{confidence:.1%}')
             speak('retry', language)
         else:

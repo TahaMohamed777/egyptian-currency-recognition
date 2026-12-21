@@ -21,6 +21,8 @@ The new 10- and 20-pound polymer designs are important because paper notes also 
 egyptian-currency-recognition/
 ├── Egyptian_Currency_Recognition.ipynb
 ├── app.py
+├── camera_recognition.py            # banknote localization for wider camera frames
+├── camera_evaluation.py             # optional reproducible simulated-camera evaluation
 ├── class_labels.json
 ├── best_model.keras                 # produced after training
 ├── requirements.txt
@@ -68,6 +70,12 @@ python -m streamlit run app.py
 Open `http://localhost:8501`. If training is needed, open the notebook in Jupyter or Colab first. It automatically recognizes the existing sibling `dataset/New folder (2)` folder in the original course project. Alternatively set the `CURRENCY_DATASET` and `CURRENCY_NEW_DATASET` environment variables to the extracted datasets.
 
 The app has labelled upload and camera controls, keyboard-accessible native Streamlit widgets, a large recognition button, high contrast, and a visible prediction with confidence. Frame one banknote to fill most of the image. Choose English or Arabic to play an announcement. If the score is below 80%, the application requests a new image. A high classifier score is still capable of being incorrect. The held-out evaluation uses close-up note photos and annotated crops, so performance on distant banknotes, unknown items and other real-world scenes is unverified.
+
+### Camera recognition update
+
+Camera mode automatically looks for the rectangular banknote, crops it, straightens its perspective and checks rotated and mirrored views. If the outline cannot be found, the app compares the full image and a central crop and accepts a prediction only when they agree with at least 97% confidence. Detected note predictions require at least 80% confidence and a clear margin over competing denominations. This reduces unreliable announcements from wider backgrounds. Upload mode also has an optional camera-processing checkbox for saved webcam photos.
+
+During an additional simulated camera evaluation, 48 held-out close-up images were placed on wider contrasting backgrounds with varying sizes, lighting, tilt and mirroring. Direct full-frame recognition correctly classified 15/48 (31.25%). The updated camera preprocessing correctly classified 39/48 (81.25%) before rejection, and 36 of the 39 accepted predictions were correct (92.31% conditional accuracy). These are synthetic camera-style tests, not physical webcam captures. The original notebook metrics and selected model are unchanged. Reproduce the evaluation with `python camera_evaluation.py test` after preparing the datasets and split manifests in the notebook. Individual results are in `results/camera_test_results.csv`.
 
 ## Model comparison
 

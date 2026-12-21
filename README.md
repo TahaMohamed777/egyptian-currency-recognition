@@ -1,6 +1,6 @@
 # Egyptian Currency Recognition for Visually Impaired People
 
-A beginner-friendly deep learning final project that recognizes six denominations of Egyptian banknotes from an image and provides accessible visual and spoken feedback. The model learns from Egyptian banknote photos, including front and back views and explicitly labelled new 10 and 20 EGP polymer notes.
+A beginner-friendly deep learning final project that recognizes six denominations of Egyptian banknotes from an image and provides accessible visual and spoken feedback. CurrencyVision uses an emerald and mint scanner interface with English and Arabic display and voice settings. The model learns from Egyptian banknote photos, including front and back views and explicitly labelled new 10 and 20 EGP polymer notes.
 
 This is an educational image classifier. It identifies the likely denomination of one banknote and cannot verify authenticity or detect counterfeit money. Unfamiliar photos can result in incorrect high-confidence predictions.
 
@@ -21,6 +21,8 @@ The new 10- and 20-pound polymer designs are important because paper notes also 
 egyptian-currency-recognition/
 ├── Egyptian_Currency_Recognition.ipynb
 ├── app.py
+├── currencyvision.css               # responsive emerald visual design
+├── currencyvision_*.png             # logo and illustrations from the supplied design
 ├── camera_recognition.py            # banknote localization for wider camera frames
 ├── camera_evaluation.py             # optional reproducible simulated-camera evaluation
 ├── class_labels.json

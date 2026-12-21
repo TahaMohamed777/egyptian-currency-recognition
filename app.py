@@ -95,11 +95,11 @@ language = st.radio('Voice language', ['English', 'Arabic'], horizontal=True)
 source = st.radio('Choose an image source', ['Upload a photo', 'Use camera'], horizontal=True)
 if source == 'Upload a photo':
     photo = st.file_uploader('Upload a clear image of one banknote', type=['jpg', 'jpeg', 'png', 'webp'])
-    camera_mode = st.checkbox('Photo includes background around the banknote (use camera processing)')
+    camera_mode = st.checkbox('Automatically crop the banknote in a wider photo', key='upload_auto_crop')
 else:
-    camera_mode = True
     st.info('For camera recognition, place one banknote flat on a contrasting surface. Move the camera closer until the note fills most of the frame, keep all four corners visible, and avoid glare or motion blur.')
     photo = st.camera_input('Capture a clear image of one banknote')
+    camera_mode = st.checkbox('Automatic banknote crop (optional)', value=False, key='camera_auto_crop', help='Turn this on when the banknote occupies a small part of the photo. Leave it off for a clear close-up.')
 
 if photo is None:
     st.write('Choose or capture a photo to begin.')
